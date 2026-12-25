@@ -5,6 +5,9 @@ import { useState } from "react";
 import { useToast } from "@/components/toast";
 import { VoiceCard } from "@/components/voice";
 import { ViewAllVoices, VoiceFilters, useVoiceFilter } from "@/components/VoiceFilters";
+import { EmptyState } from "@/components/ui/EmptyState";
+import { PageHeader } from "@/components/ui/PageHeader";
+import { VOICE_KEY } from "@/lib/storage-keys";
 import type { VoiceDTO } from "@/lib/voices";
 
 export function VoicesClient({ voices: initial, shop, myVoice }: { voices: VoiceDTO[]; shop?: React.ReactNode; myVoice?: React.ReactNode }) {
@@ -24,18 +27,14 @@ export function VoicesClient({ voices: initial, shop, myVoice }: { voices: Voice
   };
 
   return (
-    <div className="editor" style={{ maxWidth: 1200 }}>
-      <header className="rise" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-        <div className="eyebrow">Voice library</div>
-        <h1 className="display h1">Hear before you generate</h1>
-        <p className="muted">Every voice comes from the ContentVoice API. Tap a card to use it in the studio.</p>
-      </header>
+    <div className="editor max-w-[1200px]">
+      <PageHeader title="Hear before you generate" description="Every voice comes from the ContentVoice API. Tap a card to use it in the studio." />
       {myVoice}
       {shop}
       <div className="rise" style={{ ["--d" as string]: 1 } as React.CSSProperties}>
         <VoiceFilters f={f} />
       </div>
-      <p className="dim num" style={{ fontSize: 13 }} aria-live="polite">
+      <p className="dim num text-[13px]" aria-live="polite">
         {f.list.length} {f.list.length === 1 ? "voice" : "voices"}
       </p>
       <div className="voice-grid" role="listbox" aria-label="Voices">
@@ -44,7 +43,7 @@ export function VoicesClient({ voices: initial, shop, myVoice }: { voices: Voice
             <VoiceCard
               v={v}
               onSelect={() => {
-                localStorage.setItem("cv-voice", v.slug);
+                localStorage.setItem(VOICE_KEY, v.slug);
                 router.push(`/studio?voice=${v.slug}`);
               }}
               onFavourite={() => toggleFav(v)}
@@ -54,16 +53,17 @@ export function VoicesClient({ voices: initial, shop, myVoice }: { voices: Voice
       </div>
       <ViewAllVoices f={f} />
       {f.list.length === 0 && (
-        <div className="card empty-out" style={{ padding: 32 }}>
-          <b>{voices.length ? "No voices match your search" : "Voices aren't available right now"}</b>
-          {voices.length ? (
-            <button className="link" onClick={f.reset}>
-              Clear search and favourites
-            </button>
-          ) : (
-            <span className="muted">The voice service didn&apos;t return any options. Please check back shortly.</span>
-          )}
-        </div>
+        <EmptyState
+          title={voices.length ? "No voices match your search" : "Voices aren't available right now"}
+          description={voices.length ? undefined : "The voice service didn't return any options. Please check back shortly."}
+          action={
+            voices.length ? (
+              <button type="button" className="link" onClick={f.reset}>
+                Clear search and favourites
+              </button>
+            ) : undefined
+          }
+        />
       )}
     </div>
   );

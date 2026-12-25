@@ -39,8 +39,21 @@ export async function POST(req: Request) {
   if (!p.ok) return fail(p.status === 401 ? 401 : p.status >= 500 ? 502 : p.status, p.error);
   const url = p.data?.url;
   if (!url) return fail(502, "The preview didn't come back. Please try again.");
-  const abs = url.startsWith("/") ? `${API_BASE}${url}` : url;
-  const audio = await fetch(abs, { cache: "no-store", signal: AbortSignal.timeout(30_000) }).catch(() => null);
+  let parsedUrl: URL;
+  try {
+    parsedUrl = url.startsWith("/") ? new URL(url, API_BASE) : new URL(url);
+  } catch {
+    return fail(502, "The preview URL was invalid. Please try again.");
+  }
+  if (parsedUrl.protocol !== "https:" && parsedUrl.protocol !== "http:") {
+    return fail(502, "The preview URL protocol isn't supported.");
+  }
+  const sameHost = parsedUrl.origin === new URL(API_BASE).origin;
+  const audio = await fetch(parsedUrl.toString(), {
+    headers: sameHost ? { Authorization: `Bearer ${a.user.token}` } : undefined,
+    cache: "no-store",
+    signal: AbortSignal.timeout(30_000),
+  }).catch(() => null);
   if (!audio?.ok) return fail(502, "The preview didn't come back. Please try again.");
   return new Response(await audio.arrayBuffer(), {
     headers: {

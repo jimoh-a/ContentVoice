@@ -89,7 +89,10 @@ export async function serveAudio(
     "Accept-Ranges": "bytes",
     "Cache-Control": opts.cache ?? "private, max-age=3600",
   };
-  if (opts.downloadName) headers["Content-Disposition"] = `attachment; filename="${opts.downloadName}"`;
+  if (opts.downloadName) {
+    const safeName = opts.downloadName.replace(/[\r\n"\\/]/g, "_").replace(/[^\x20-\x7E]/g, "_");
+    headers["Content-Disposition"] = `attachment; filename="${safeName}"`;
+  }
 
   const m = req.headers.get("range")?.match(/bytes=(\d*)-(\d*)/);
   if (m) {

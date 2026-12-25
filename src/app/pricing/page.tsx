@@ -38,12 +38,11 @@ export default async function PricingPage() {
     <>
       <MarketingNav signedIn={!!user} />
       <main className="wrap">
-        <section className="section" style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 16, paddingBottom: 32 }}>
-          <div className="eyebrow rise">Pricing</div>
-          <h1 className="display hero-h1 rise" style={{ ["--d" as string]: 1, fontSize: "clamp(36px, 5vw, 56px)", maxWidth: 820 } as React.CSSProperties}>
+        <section className="section flex flex-col items-center gap-4 pb-8 text-center">
+          <h1 className="display hero-h1 rise max-w-[820px] text-[clamp(36px,5vw,56px)]" style={{ ["--d" as string]: 1 } as React.CSSProperties}>
             Pay for the voices you use. Nothing hidden.
           </h1>
-          <p className="muted rise" style={{ ["--d" as string]: 2, fontSize: 17, maxWidth: 600 } as React.CSSProperties}>
+          <p className="rise max-w-[600px] text-[17px] text-muted" style={{ ["--d" as string]: 2 } as React.CSSProperties}>
             Start free every month. Upgrade for more tokens, longer scripts and commercial rights.
           </p>
         </section>
@@ -54,8 +53,7 @@ export default async function PricingPage() {
         <section className="section">
           <Reveal className="section-head">
             <div>
-              <div className="eyebrow">Compare</div>
-              <h2 className="display h2" style={{ marginTop: 8 }}>
+              <h2 className="display h2">
                 Every feature, side by side
               </h2>
             </div>
@@ -85,10 +83,9 @@ export default async function PricingPage() {
         </section>
 
         <section className="section" style={{ paddingTop: 0, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 40, alignItems: "start" }}>
-          <Reveal style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-            <div className="eyebrow">Questions</div>
+          <Reveal className="flex flex-col gap-3.5">
             <h2 className="display h2">Good to know</h2>
-            <p className="muted">
+            <p className="text-muted">
               Still unsure? Email{" "}
               <a className="link" href="mailto:hello@maekandex.com">
                 hello@maekandex.com

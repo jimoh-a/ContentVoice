@@ -1,4 +1,5 @@
 import "server-only";
+import { ENDPOINTS } from "./api/endpoints";
 import { api } from "./cvapi";
 import { sampleTextFor, stripPauses } from "./script";
 
@@ -46,7 +47,7 @@ let optionsCache: { at: number; value: GttsOptions } | null = null;
 /** Languages and accents standard voices read in, plus the API's declared default voice. Cached for an hour. */
 export async function gttsOptions(): Promise<GttsOptions> {
   if (optionsCache && Date.now() - optionsCache.at < 60 * 60_000) return optionsCache.value;
-  const r = await api<unknown>("/api/v1/gtts/options", { timeoutMs: 8000 });
+  const r = await api<unknown>(ENDPOINTS.devVoice.gttsOptions, { timeoutMs: 8000 });
   if (!r.ok || !isObj(r.data)) return optionsCache?.value ?? EMPTY_OPTIONS;
   const d = r.data;
   const languages = parseLanguages(d.languages);
@@ -138,7 +139,7 @@ type UserVoiceLists = { platform: Obj[]; uploaded: VoiceProfile[] };
 
 /** GET /api/v1/user/voices: bought voice-shop presets and uploaded voice profiles. */
 async function userVoiceLists(token: string): Promise<UserVoiceLists | null> {
-  const r = await api<unknown>("/api/v1/user/voices", { token, timeoutMs: 8000 });
+  const r = await api<unknown>(ENDPOINTS.userVoice.voices, { token, timeoutMs: 8000 });
   if (!r.ok || !isObj(r.data)) return null;
   return {
     platform: listOf(r.data.platform_voices, "voices", "items"),
@@ -153,7 +154,7 @@ async function userVoiceLists(token: string): Promise<UserVoiceLists | null> {
  */
 export async function voiceProfileState(token: string): Promise<VoiceProfileState> {
   const [profile, mine] = await Promise.all([
-    api<unknown>("/api/v1/user/voice-profile", { token, timeoutMs: 8000 }),
+    api<unknown>(ENDPOINTS.userVoice.voiceProfile, { token, timeoutMs: 8000 }),
     userVoiceLists(token),
   ]);
   const d = profile.ok && isObj(profile.data) ? profile.data : {};
@@ -219,7 +220,7 @@ function gttsVoiceList(catalogue: Catalogue): GttsVoice[] {
 /** Parses GET /api/v1/voices and caches it for five minutes. */
 export async function voiceCatalogue(): Promise<Catalogue> {
   if (catalogueCache && Date.now() - catalogueCache.at < 5 * 60_000) return catalogueCache.value;
-  const r = await api<unknown>("/api/v1/voices", { timeoutMs: 8000 });
+  const r = await api<unknown>(ENDPOINTS.devVoice.voices, { timeoutMs: 8000 });
   if (!r.ok || !isObj(r.data)) return catalogueCache?.value ?? EMPTY_CATALOGUE;
   const d = r.data;
   const gtts = isObj(d.gtts) ? d.gtts : {};

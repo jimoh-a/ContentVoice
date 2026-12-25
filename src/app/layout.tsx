@@ -5,7 +5,6 @@ import { themeScript } from "@/components/theme";
 import { ToastProvider } from "@/components/toast";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
-import "./brand.css";
 
 const dm = DM_Sans({ subsets: ["latin", "latin-ext"], variable: "--font-dm", display: "swap" });
 const outfit = Outfit({ subsets: ["latin", "latin-ext"], variable: "--font-logo", weight: ["600", "700"], display: "swap" });

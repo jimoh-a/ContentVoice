@@ -16,7 +16,7 @@ export default async function AdminUsers({ searchParams }: { searchParams: Promi
   if (q) rows = rows.filter((u) => [u.email, u.full_name, u.id].join(" ").toLowerCase().includes(q));
   return (
     <>
-      <PageHead eyebrow="Admin" title="Users" sub="Everyone with a ContentVoice account. Open a user to change their plan, tokens or access." />
+      <PageHead title="Users" sub="Everyone with a ContentVoice account. Open a user to change their plan, tokens or access." />
       {!r.ok && <LoadError error={r.error} />}
       <Section
         title="All users"

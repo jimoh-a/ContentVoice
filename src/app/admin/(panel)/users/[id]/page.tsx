@@ -24,10 +24,10 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
   const active = user.is_active !== false;
   return (
     <>
-      <Link href="/admin/users" className="link" style={{ fontSize: 14 }}>
+      <Link href="/admin/users" className="link text-sm">
         ← All users
       </Link>
-      <PageHead eyebrow={`User #${id}`} title={String(user.full_name ?? user.email ?? `User ${id}`)} sub={user.email ? String(user.email) : undefined} />
+      <PageHead title={String(user.full_name ?? user.email ?? `User ${id}`)} sub={user.email ? String(user.email) : undefined} />
       {!u.ok && <LoadError error={u.error} />}
       {u.ok && (
         <>
@@ -40,7 +40,7 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
             </Section>
           )}
           <Section title="Ledger" aside={<Link className="btn btn-ghost btn-sm" href={`/admin/ledger?user=${uid}`}>Open ledger</Link>}>
-            <p className="muted" style={{ fontSize: 14 }}>Every token this user has been given or spent.</p>
+            <p className="text-sm text-muted">Every token this user has been given or spent.</p>
           </Section>
           <Section title="Actions">
             <UserActions id={id} active={active} plans={plans.ok ? rowsOf(plans.data) : []} />
@@ -57,13 +57,13 @@ export default async function AdminUser({ params, searchParams }: { params: Prom
 
 function KV({ items }: { items: [string, unknown][] }) {
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: "6px 24px" }}>
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(240px,1fr))] gap-x-6 gap-y-1.5">
       {items.map(([k, v]) => (
-        <div key={k} className="kv" style={{ padding: "6px 0" }}>
-          <span className="muted" style={{ fontSize: 13 }}>
+        <div key={k} className="kv py-1.5">
+          <span className="text-[13px] text-muted">
             {k.replace(/_/g, " ")}
           </span>
-          <b style={{ fontSize: 14, textAlign: "right" }}>{fmt(k, v)}</b>
+          <b className="text-right text-sm">{fmt(k, v)}</b>
         </div>
       ))}
     </div>

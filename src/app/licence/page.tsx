@@ -46,8 +46,7 @@ export default async function LicencePage() {
       <main className="wrap" style={{ maxWidth: 820 }}>
         <section className="section" style={{ display: "flex", flexDirection: "column", gap: 28 }}>
           <div className="rise">
-            <div className="eyebrow">Licence & terms</div>
-            <h1 className="display hero-h1" style={{ fontSize: "clamp(34px, 5vw, 52px)", marginTop: 10 }}>
+            <h1 className="display hero-h1 text-[clamp(34px,5vw,52px)]">
               The rules, in plain words
             </h1>
           </div>

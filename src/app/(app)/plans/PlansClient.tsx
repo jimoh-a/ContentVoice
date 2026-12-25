@@ -4,21 +4,16 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { Icon } from "@/components/Icon";
 import { useToast } from "@/components/toast";
+import { EmptyState } from "@/components/ui/EmptyState";
 import type { BackendPlan } from "@/lib/cvapi";
+import { formatMoney } from "@/lib/format";
 import { startCheckout } from "@/lib/plans";
 import { track } from "@/lib/track";
 
-const check = <Icon name="check" size={16} style={{ color: "var(--ok)" }} />;
-const dash = <span className="dim" style={{ width: 16, textAlign: "center" }}>—</span>;
+const check = <Icon name="check" size={16} className="text-ok" />;
+const dash = <span className="dim w-4 text-center">—</span>;
 
-function price(p: BackendPlan) {
-  if (p.is_free || !p.price_minor) return "Free";
-  try {
-    return new Intl.NumberFormat("en-NG", { style: "currency", currency: p.currency || "NGN", maximumFractionDigits: 0 }).format(p.price_minor / 100);
-  } catch {
-    return `${(p.price_minor / 100).toLocaleString()} ${p.currency}`;
-  }
-}
+const formatPlanPrice = (p: BackendPlan) => (p.is_free || !p.price_minor ? "Free" : formatMoney(p.price_minor, p.currency || "NGN", 0));
 
 export function PlansClient({ plans, current }: { plans: BackendPlan[]; current: string }) {
   const router = useRouter();
@@ -44,36 +39,28 @@ export function PlansClient({ plans, current }: { plans: BackendPlan[]; current:
   };
 
   if (!plans.length) {
-    return (
-      <div className="card empty-out" style={{ padding: 32 }}>
-        <b>Plans aren&apos;t available right now</b>
-        <span className="muted">Please check back in a little while.</span>
-      </div>
-    );
+    return <EmptyState title="Plans aren't available right now" description="Please check back in a little while." />;
   }
 
   return (
-    <div className="grid-3" style={{ width: "100%", alignItems: "stretch" }}>
+    <div className="grid-3 w-full items-stretch">
       {plans.map((p) => {
         const mine = p.name.toLowerCase() === current.toLowerCase();
         const tokens = p.is_free ? p.free_token_allowance : p.monthly_allowance;
         const perToken = p.is_free ? p.free_gtts_characters_per_unit : p.gtts_characters_per_unit;
         return (
           <div key={p.id} className={`card plan ${mine ? "is-hot" : ""}`}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div className="flex items-center justify-between">
               <b>{p.name}</b>
               {mine && <span className="badge badge-accent">Your plan</span>}
             </div>
             <div className="price">
-              {price(p)}
+              {formatPlanPrice(p)}
               {!p.is_free && p.price_minor > 0 && (
-                <span className="muted" style={{ fontSize: 15, fontWeight: 500, letterSpacing: 0 }}>
-                  {" "}
-                  / month
-                </span>
+                <span className="text-[15px] font-medium tracking-normal text-muted"> / month</span>
               )}
             </div>
-            <span className="muted" style={{ fontSize: 14 }}>
+            <span className="text-sm text-muted">
               {tokens.toLocaleString()} tokens a month · {perToken.toLocaleString()} characters per token
             </span>
             <ul className="list">
@@ -83,15 +70,15 @@ export function PlansClient({ plans, current }: { plans: BackendPlan[]; current:
               <li>{p.is_free ? dash : check}<span className={p.is_free ? "dim" : undefined}>Commercial use</span></li>
             </ul>
             {mine ? (
-              <span className="btn btn-ghost btn-block" style={{ marginTop: "auto" }} aria-disabled>
+              <span className="btn btn-ghost btn-block mt-auto" aria-disabled>
                 Current plan
               </span>
             ) : p.is_free ? (
-              <span className="btn btn-ghost btn-block" style={{ marginTop: "auto" }} aria-disabled>
+              <span className="btn btn-ghost btn-block mt-auto" aria-disabled>
                 Included
               </span>
             ) : (
-              <button className="btn btn-primary btn-block" style={{ marginTop: "auto" }} onClick={() => buy(p)} disabled={busy !== null}>
+              <button type="button" className="btn btn-primary btn-block mt-auto" onClick={() => buy(p)} disabled={busy !== null}>
                 {busy === p.id ? "Opening checkout…" : `Choose ${p.name}`}
               </button>
             )}

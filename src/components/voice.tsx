@@ -6,6 +6,7 @@ import { track } from "@/lib/track";
 import { useAudio, useLevelVar } from "./audio";
 import { useToast } from "./toast";
 import { Icon } from "./Icon";
+import { Spinner } from "./ui/Spinner";
 
 /** Standard voices with one accent are named "Default" by the API; show their language instead. */
 const isDefaultAccent = (v: Pick<VoiceDTO, "kind" | "accent">) => v.kind === "gtts" && v.accent.toLowerCase() === "default";
@@ -65,9 +66,7 @@ export function PlayButton({
         </svg>
       )}
       {loading ? (
-        <svg className="spin" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="40 60" strokeLinecap="round" />
-        </svg>
+        <Spinner size={18} label="Loading sample" />
       ) : (
         <Icon name={playing ? "pause" : "play"} size={size === "lg" ? 22 : 16} />
       )}
@@ -140,7 +139,7 @@ export function VoiceCard({
       }}
     >
       <div className="voice-head">
-        <div style={{ minWidth: 0 }}>
+        <div className="min-w-0">
           <div className="voice-name">
             {voiceTitle(v)}
             {v.premium && (
@@ -163,7 +162,7 @@ export function VoiceCard({
               onPlay={() => track("preview_played", { voice: v.slug })}
             />
           ) : (
-            <span className="play" aria-hidden="true" style={{ opacity: 0.6 }}>
+            <span className="play opacity-60" aria-hidden="true">
               <Icon name="mic" size={16} />
             </span>
           )}
@@ -180,8 +179,7 @@ export function VoiceCard({
         {onFavourite && (
           <button
             type="button"
-            className="icon-btn voice-fav"
-            style={{ color: v.favourite ? "var(--accent-text)" : undefined }}
+            className={`icon-btn voice-fav ${v.favourite ? "text-accent-text" : ""}`}
             aria-label={v.favourite ? `Remove ${voiceTitle(v)} from favourites` : `Add ${voiceTitle(v)} to favourites`}
             aria-pressed={v.favourite}
             onClick={(e) => {
@@ -189,7 +187,7 @@ export function VoiceCard({
               onFavourite();
             }}
           >
-            <span key={String(v.favourite)} className={v.favourite ? "success-tick" : undefined} style={{ display: "grid" }}>
+            <span key={String(v.favourite)} className={v.favourite ? "success-tick grid" : "grid"}>
               <Icon name={v.favourite ? "heartFill" : "heart"} size={17} />
             </span>
           </button>

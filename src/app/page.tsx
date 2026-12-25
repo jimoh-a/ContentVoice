@@ -102,8 +102,7 @@ export default async function Landing() {
           <div className="wrap">
             <Reveal className="section-head">
               <div>
-                <div className="eyebrow">Made for real work</div>
-                <h2 className="display h2" style={{ marginTop: 8 }}>
+                <h2 className="display h2">
                   What will you make today?
                 </h2>
               </div>
@@ -128,11 +127,10 @@ export default async function Landing() {
           <div className="wrap">
             <Reveal className="section-head">
               <div>
-                <div className="eyebrow">Voice library</div>
-                <h2 className="display h2" style={{ marginTop: 8 }}>
+                <h2 className="display h2">
                   Hear before you generate
                 </h2>
-                <p className="muted" style={{ marginTop: 8 }}>
+                <p className="mt-2 text-muted">
                   Every voice has a short sample. Play any of them — no sign-up needed.
                 </p>
               </div>
@@ -146,8 +144,7 @@ export default async function Landing() {
           <div className="wrap">
             <Reveal className="section-head">
               <div>
-                <div className="eyebrow">How it works</div>
-                <h2 className="display h2" style={{ marginTop: 8 }}>
+                <h2 className="display h2">
                   Three steps to audio you can use
                 </h2>
               </div>
@@ -174,8 +171,7 @@ export default async function Landing() {
           <div className="wrap">
             <Reveal className="section-head" style={{ justifyContent: "center", textAlign: "center" }}>
               <div>
-                <div className="eyebrow">Pricing</div>
-                <h2 className="display h2" style={{ marginTop: 8 }}>
+                <h2 className="display h2">
                   Start free. Upgrade when you need more.
                 </h2>
               </div>
@@ -189,9 +185,8 @@ export default async function Landing() {
         <section className="section" style={{ paddingTop: 0 }}>
           <div className="wrap">
             <Reveal className="card" style={{ padding: "clamp(24px, 4vw, 40px)", display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 32 }}>
-              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-                <div className="eyebrow">Licence, in plain words</div>
-                <h2 className="display" style={{ fontSize: 28 }}>
+              <div className="flex flex-col gap-3">
+                <h2 className="display text-[28px]">
                   Use your audio with confidence.
                 </h2>
                 <Link href="/licence" className="link">

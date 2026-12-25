@@ -1,4 +1,6 @@
 import { SignJWT, jwtVerify } from "jose";
+import { ENDPOINTS } from "./api/endpoints";
+import { API_BASE } from "./config";
 
 /**
  * Signed session cookies for app users (cv_session) and admins (cv_admin), plus the quiet token
@@ -12,7 +14,7 @@ import { SignJWT, jwtVerify } from "jose";
 export const USER_COOKIE = "cv_session";
 export const ADMIN_COOKIE = "cv_admin";
 const AUD = { user: "cv", admin: "cv-admin" } as const;
-const REFRESH_PATH = { user: "/api/v1/auth/refresh", admin: "/api/admin/refresh" } as const;
+const REFRESH_PATH = { user: ENDPOINTS.auth.refresh, admin: ENDPOINTS.admin.refresh } as const;
 const REFRESH_AHEAD = 2 * 60 * 60; // seconds
 const MAX_AGE = 60 * 60 * 24 * 30;
 
@@ -32,7 +34,6 @@ export type SessionClaims = {
   su?: boolean;
 };
 
-const API_BASE = (process.env.CONTENTVOICE_API_URL || "https://contentapi.lenhub.net").replace(/\/+$/, "");
 const now = () => Math.floor(Date.now() / 1000);
 
 function key() {

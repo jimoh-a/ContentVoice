@@ -59,4 +59,4 @@ export function limitsFor(user: SessionUser, plan: BackendPlan | null): PlanLimi
   };
 }
 
-export const countWords = (s: string) => (s.trim() ? s.trim().split(/\s+/).length : 0);
+export { countWords } from "./format";

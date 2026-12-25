@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { fail, ok, readJson } from "@/lib/api";
 import { api, fullNameFor, type RegisterResult } from "@/lib/cvapi";
+import { clientIp } from "@/lib/format";
 import { rateLimit } from "@/lib/rate-limit";
 import { signIn } from "@/lib/signin";
 
@@ -11,7 +12,7 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
+  const ip = clientIp(req);
   if (!rateLimit(`signup:${ip}`, 10, 60 * 60 * 1000).ok) return fail(429, "Too many sign-ups from here. Please try again later.");
   const r = await readJson(req, Body);
   if ("error" in r) return r.error;

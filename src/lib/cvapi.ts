@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { API_BASE } from "./config";
 
 /**
  * Client for the ContentVoice backend (https://contentapi.lenhub.net).
@@ -7,7 +8,7 @@ import { randomUUID } from "node:crypto";
  * this app keeps only clip history and favourites. All calls run on the server, so the
  * user's access token stays in an httpOnly cookie and never reaches browser scripts.
  */
-export const API_BASE = (process.env.CONTENTVOICE_API_URL || "https://contentapi.lenhub.net").replace(/\/+$/, "");
+export { API_BASE };
 
 export type Quota = {
   tokens_remaining: number;

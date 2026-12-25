@@ -1,6 +1,7 @@
 /** Shared admin UI. No "use client": server pages pass functions (row links) to these, and call fmt directly. */
 import Link from "next/link";
 import { Icon } from "@/components/Icon";
+import { formatDateTime, formatMoney } from "@/lib/format";
 
 export type Row = Record<string, unknown>;
 
@@ -11,26 +12,21 @@ export function fmt(k: string, v: unknown, row?: Row): React.ReactNode {
   if (typeof v === "boolean") return <span className={`badge ${v ? "badge-accent" : ""}`}>{v ? "Yes" : "No"}</span>;
   if (typeof v === "number") {
     if (/_minor$/.test(k)) {
-      const cur = String(row?.currency ?? "USD");
-      try {
-        return new Intl.NumberFormat("en-NG", { style: "currency", currency: cur }).format(v / 100);
-      } catch {
-        return `${(v / 100).toLocaleString()} ${cur}`;
-      }
+      return formatMoney(v, String(row?.currency ?? "USD"));
     }
     return <span className="num">{v.toLocaleString()}</span>;
   }
   if (typeof v === "string") {
-    if (/(_at|date|time)$/.test(k) && !isNaN(Date.parse(v))) {
-      return new Date(v).toLocaleString("en-NG", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+    if (/(_at|date|time)$/.test(k) && !Number.isNaN(Date.parse(v))) {
+      return formatDateTime(v);
     }
     return v.length > 80 ? `${v.slice(0, 80)}…` : v;
   }
   const s = JSON.stringify(v);
-  return <code style={{ fontSize: 12 }}>{s.length > 80 ? `${s.slice(0, 80)}…` : s}</code>;
+  return <code className="text-xs">{s.length > 80 ? `${s.slice(0, 80)}…` : s}</code>;
 }
 
-/** A table whose columns come from the rows themselves (the backend's shapes aren't documented). */
+/** A table whose columns come from the rows themselves. */
 export function DataTable({
   rows,
   columns,
@@ -46,7 +42,7 @@ export function DataTable({
   actions?: (r: Row) => React.ReactNode;
   empty?: string;
 }) {
-  if (!rows.length) return <p className="muted" style={{ fontSize: 14, padding: "8px 0" }}>{empty}</p>;
+  if (!rows.length) return <p className="py-2 text-sm text-muted">{empty}</p>;
   const cols =
     columns ??
     Array.from(new Set(rows.flatMap((r) => Object.keys(r))))
@@ -54,7 +50,7 @@ export function DataTable({
       .filter((k) => rows.some((r) => r[k] === null || typeof r[k] !== "object"))
       .slice(0, 9);
   return (
-    <div className="table-box" style={{ border: 0, overflowX: "auto" }}>
+    <div className="table-box overflow-x-auto border-0">
       <table className="table" style={{ minWidth: Math.max(520, cols.length * 130) }}>
         <thead>
           <tr>
@@ -70,9 +66,17 @@ export function DataTable({
           {rows.map((r, i) => (
             <tr key={String(r.id ?? i)}>
               {cols.map((c, j) => (
-                <td key={c}>{j === 0 && rowHref ? <Link className="link" href={rowHref(r)}>{fmt(c, r[c], r)}</Link> : fmt(c, r[c], r)}</td>
+                <td key={c}>
+                  {j === 0 && rowHref ? (
+                    <Link className="link" href={rowHref(r)}>
+                      {fmt(c, r[c], r)}
+                    </Link>
+                  ) : (
+                    fmt(c, r[c], r)
+                  )}
+                </td>
               ))}
-              {actions && <td style={{ whiteSpace: "nowrap", textAlign: "right" }}>{actions(r)}</td>}
+              {actions && <td className="whitespace-nowrap text-right">{actions(r)}</td>}
             </tr>
           ))}
         </tbody>
@@ -86,8 +90,8 @@ export function Pager({ base, offset, limit, total, count }: { base: string; off
   if (offset === 0 && !hasNext) return null;
   const sep = base.includes("?") ? "&" : "?";
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "flex-end" }}>
-      <span className="dim num" style={{ fontSize: 13 }}>
+    <div className="flex items-center justify-end gap-2">
+      <span className="dim num text-[13px]">
         {offset + 1}–{offset + count}
         {total !== null ? ` of ${total.toLocaleString()}` : ""}
       </span>
@@ -107,9 +111,9 @@ export function Pager({ base, offset, limit, total, count }: { base: string; off
 
 export function Section({ title, children, aside }: { title: string; children: React.ReactNode; aside?: React.ReactNode }) {
   return (
-    <section className="card" style={{ padding: 22, display: "flex", flexDirection: "column", gap: 14 }}>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
-        <h2 style={{ fontSize: 16, fontWeight: 650 }}>{title}</h2>
+    <section className="card flex flex-col gap-3.5 p-[22px]">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h2 className="text-base font-semibold">{title}</h2>
         {aside}
       </div>
       {children}
@@ -117,12 +121,11 @@ export function Section({ title, children, aside }: { title: string; children: R
   );
 }
 
-export function PageHead({ eyebrow, title, sub }: { eyebrow: string; title: string; sub?: string }) {
+export function PageHead({ title, sub }: { title: string; sub?: string }) {
   return (
-    <header style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <div className="eyebrow">{eyebrow}</div>
+    <header className="flex flex-col gap-1.5">
       <h1 className="display h1">{title}</h1>
-      {sub && <p className="muted">{sub}</p>}
+      {sub && <p className="text-muted">{sub}</p>}
     </header>
   );
 }
@@ -135,10 +138,9 @@ export function LoadError({ error }: { error: string }) {
   );
 }
 
-/** Small labelled input used across admin forms. */
 export function Field({ label: l, children, hint }: { label: string; children: React.ReactNode; hint?: string }) {
   return (
-    <label className="field" style={{ display: "flex", flexDirection: "column", gap: 6, minWidth: 0 }}>
+    <label className="field flex min-w-0 flex-col gap-1.5">
       <span className="label">{l}</span>
       {children}
       {hint && <span className="field-hint">{hint}</span>}

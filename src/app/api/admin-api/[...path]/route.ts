@@ -1,4 +1,5 @@
 import { fail, ok } from "@/lib/api";
+import { isAllowedAdminPath } from "@/lib/api/endpoints";
 import { destroyAdminSession, readAdmin } from "@/lib/admin";
 import { api } from "@/lib/cvapi";
 
@@ -8,13 +9,13 @@ export const maxDuration = 120;
 /**
  * Pass-through to the backend admin API for the admin panel's buttons and forms:
  * /api/admin-api/users/4/status → /api/admin/users/4/status, as the signed-in admin.
- * The backend decides what each admin may do.
+ * Strictly allowlisted against the OpenAPI 3.1.0 admin routes.
  */
 async function forward(req: Request, ctx: { params: Promise<{ path: string[] }> }) {
   const admin = await readAdmin();
   if (!admin) return fail(401, "Please sign in to the admin panel.");
   const { path } = await ctx.params;
-  if (path.some((p) => p === ".." || p.includes("/"))) return fail(400, "Bad path.");
+  if (!isAllowedAdminPath(req.method, path)) return fail(404, "Unknown admin endpoint.");
   const url = new URL(req.url);
   const target = `/api/admin/${path.map(encodeURIComponent).join("/")}${url.search}`;
 

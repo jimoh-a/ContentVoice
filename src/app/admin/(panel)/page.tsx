@@ -20,7 +20,7 @@ export default async function AdminDashboard() {
   }
   return (
     <>
-      <PageHead eyebrow="Admin" title="Dashboard" sub="Live figures from the ContentVoice backend." />
+      <PageHead title="Dashboard" sub="Live figures from the ContentVoice backend." />
       {!r.ok && <LoadError error={r.error} />}
       {tiles.length > 0 && <Tiles items={tiles} />}
       {groups.map(([k, g]) => (

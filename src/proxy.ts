@@ -1,10 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { APP_ROUTES, AUTH_ROUTES } from "@/lib/config";
 import { ADMIN_COOKIE, cookieOptions, readSessionValue, refreshIfDue, USER_COOKIE, type Kind } from "@/lib/session-cookie";
 
 // Optimistic redirects based on the session cookies, plus the quiet backend-token refresh.
 // Pages and APIs still check the session with the backend.
-const APP = ["/studio", "/voices", "/plans", "/account"];
-const AUTH = ["/login", "/signup"];
 
 type Outcome = { signedIn: boolean; set?: { name: string; value: string; maxAge: number }; clear?: string };
 
@@ -52,12 +51,12 @@ export async function proxy(request: NextRequest) {
 
   const o = await check(request, "user", USER_COOKIE);
   if (pathname.startsWith("/api/")) return finish(next(request), o);
-  if (!o.signedIn && APP.some((p) => pathname.startsWith(p))) {
+  if (!o.signedIn && APP_ROUTES.some((p) => pathname.startsWith(p))) {
     const url = new URL("/login", request.url);
     url.searchParams.set("next", pathname + search);
     return finish(NextResponse.redirect(url), o);
   }
-  if (o.signedIn && AUTH.includes(pathname) && !request.nextUrl.searchParams.has("next")) {
+  if (o.signedIn && (AUTH_ROUTES as readonly string[]).includes(pathname) && !request.nextUrl.searchParams.has("next")) {
     return finish(NextResponse.redirect(new URL("/studio", request.url)), o);
   }
   return finish(next(request), o);

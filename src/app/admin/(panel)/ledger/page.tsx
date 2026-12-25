@@ -14,7 +14,7 @@ export default async function AdminLedger({ searchParams }: { searchParams: Prom
   const rows = r.ok ? rowsOf(r.data) : [];
   return (
     <>
-      <PageHead eyebrow="Admin" title="Token ledger" sub="Every token added or spent: sign-up grants, generations, top-ups and adjustments." />
+      <PageHead title="Token ledger" sub="Every token added or spent: sign-up grants, generations, top-ups and adjustments." />
       {!r.ok && <LoadError error={r.error} />}
       <Section
         title={user ? `User #${user}` : "All users"}

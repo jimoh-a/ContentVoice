@@ -46,16 +46,15 @@ export type VoiceFilterState = ReturnType<typeof useVoiceFilter>;
 /** Search plus a favourite filter button — the only voice filters. */
 export function VoiceFilters({ f }: { f: VoiceFilterState }) {
   return (
-    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-      <div style={{ position: "relative", flex: 1, minWidth: 0 }}>
-        <Icon name="search" size={18} style={{ position: "absolute", left: 14, top: 16, color: "var(--dim)" }} />
+    <div className="flex items-center gap-2">
+      <div className="relative min-w-0 flex-1">
+        <Icon name="search" size={18} className="pointer-events-none absolute left-3.5 top-4 text-dim" />
         <label htmlFor="voice-q" className="sr">
           Search voices
         </label>
         <input
           id="voice-q"
-          className="input"
-          style={{ paddingLeft: 42 }}
+          className="input pl-[42px]"
           placeholder="Search voices"
           value={f.q}
           onChange={(e) => f.setQ(e.target.value)}
@@ -63,15 +62,14 @@ export function VoiceFilters({ f }: { f: VoiceFilterState }) {
       </div>
       <button
         type="button"
-        className={`btn ${f.favOnly ? "btn-primary" : "btn-ghost"} btn-sm`}
-        style={{ minHeight: 50, minWidth: 50, padding: "0 14px", flexShrink: 0 }}
+        className={`btn ${f.favOnly ? "btn-primary" : "btn-ghost"} btn-sm min-h-[50px] min-w-[50px] shrink-0 px-3.5`}
         aria-pressed={f.favOnly}
         aria-label={f.favOnly ? "Show all voices" : "Show favourites only"}
         title={f.favOnly ? "Showing favourites — click to show all voices" : "Show favourites only"}
         onClick={() => f.setFavOnly(!f.favOnly)}
       >
         <Icon name={f.favOnly ? "heartFill" : "heart"} size={18} />
-        <span className="hide-phone">Favourites</span>
+        <span className="hidden md:inline">Favourites</span>
       </button>
     </div>
   );
@@ -80,7 +78,7 @@ export function VoiceFilters({ f }: { f: VoiceFilterState }) {
 export function ViewAllVoices({ f, label = "View all voices" }: { f: VoiceFilterState; label?: string }) {
   if (!f.hasMore) return null;
   return (
-    <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>
+    <div className="mt-2 flex justify-center">
       <button type="button" className="btn btn-ghost" onClick={() => f.setShowAll(true)}>
         {label} ({f.list.length})
       </button>

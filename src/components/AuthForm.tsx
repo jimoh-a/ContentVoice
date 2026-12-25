@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
+import { Spinner } from "@/components/ui/Spinner";
 import { track } from "@/lib/track";
-import { useAudio } from "./audio";
 import { Brand } from "./AppShell";
-import { gradAt, Ribbons } from "./brand";
-import { Footer, MarketingNav } from "./marketing";
-import { Logo } from "./Logo";
+import { AuthVisual } from "./auth/AuthVisual";
+import { VerifyCodeForm } from "./auth/VerifyCodeForm";
 import { Icon } from "./Icon";
+import { Footer, MarketingNav } from "./marketing";
 import { ThemeToggle } from "./theme";
 import { useToast } from "./toast";
 
@@ -95,7 +95,6 @@ export function AuthForm({ mode, promo }: { mode: Mode; promo: { slug: string; l
       setBusy(false);
       return fail(v.data.error ?? "That code didn't work. Check the email or send a new code.");
     }
-    // Verified — sign in with the password they already entered.
     const login = await post("/api/auth/login", { email: pendingEmail, password });
     setBusy(false);
     if (!login.ok) {
@@ -122,253 +121,140 @@ export function AuthForm({ mode, promo }: { mode: Mode; promo: { slug: string; l
     <>
       <MarketingNav signedIn={false} />
       <div className="auth">
-      <section className="auth-form">
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <Brand />
-          <ThemeToggle />
-        </div>
-        <div className="rise" style={{ display: "flex", flexDirection: "column", gap: 8, marginTop: 12 }}>
-          <h1 className="display" style={{ fontSize: 34 }}>
-            {verifying ? "Check your email" : mode === "signup" ? "Create your account" : "Welcome back"}
-          </h1>
-          <p className="muted">
-            {verifying ? (
-              <>
-                We sent a 6-digit code to <b style={{ color: "var(--text)" }}>{pendingEmail}</b>. Enter it below to verify your email and sign in.
-              </>
-            ) : mode === "signup" ? (
-              "Start free. Anything you typed in the studio is kept."
-            ) : (
-              "Log in to pick up where you left off."
-            )}
-          </p>
-        </div>
+        <section className="auth-form">
+          <div className="flex items-center justify-between">
+            <Brand />
+            <ThemeToggle />
+          </div>
+          <div className="rise mt-3 flex flex-col gap-2">
+            <h1 className="display text-[34px]">
+              {verifying ? "Check your email" : mode === "signup" ? "Create your account" : "Welcome back"}
+            </h1>
+            <p className="text-muted">
+              {verifying ? (
+                <>
+                  We sent a 6-digit code to <b className="text-ink">{pendingEmail}</b>. Enter it below to verify your email and sign in.
+                </>
+              ) : mode === "signup" ? (
+                "Start free. Anything you typed in the studio is kept."
+              ) : (
+                "Log in to pick up where you left off."
+              )}
+            </p>
+          </div>
 
-        <div key={shake} className={shake ? "shake" : undefined}>
-          {verifying ? (
-            <form onSubmit={submitCode} noValidate className="rise" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              <div className="field">
-                <label className="label" htmlFor="verification-code">
-                  Verification code
-                </label>
-                <input
-                  id="verification-code"
-                  className="input"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  autoFocus
-                  maxLength={6}
-                  placeholder="123456"
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  style={{ textAlign: "center", fontSize: 24, letterSpacing: "0.35em", fontWeight: 650, fontVariantNumeric: "tabular-nums" }}
-                />
-              </div>
-              <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy || code.length !== 6}>
-                {busy ? <Spinner /> : "Verify email"}
-              </button>
-              <p className="muted" style={{ textAlign: "center", fontSize: 14 }}>
-                No code? Check spam, or{" "}
-                <button type="button" className="link" onClick={resend} disabled={busy || cooldown > 0}>
-                  {cooldown > 0 ? `send a new code in ${cooldown}s` : "send a new code"}
-                </button>
-                .
-              </p>
-              <button
-                type="button"
-                className="link"
-                style={{ fontSize: 14, alignSelf: "center" }}
-                onClick={() => {
+          <div key={shake} className={shake ? "shake" : undefined}>
+            {verifying ? (
+              <VerifyCodeForm
+                code={code}
+                setCode={setCode}
+                busy={busy}
+                cooldown={cooldown}
+                onSubmit={submitCode}
+                onResend={resend}
+                onChangeEmail={() => {
                   setStep("credentials");
                   setCode("");
                 }}
-              >
-                Use a different email
-              </button>
-            </form>
-          ) : (
-            <form onSubmit={submitEmail} noValidate className="rise" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-              {mode === "signup" && (
-                <div className="field">
-                  <label className="label" htmlFor="name">
-                    Your name
-                  </label>
-                  <input id="name" className="input" autoComplete="name" placeholder="Ada Okafor" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
-                </div>
-              )}
-              <div className="field">
-                <label className="label" htmlFor="email">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  className="input"
-                  type="email"
-                  autoComplete="email"
-                  inputMode="email"
-                  placeholder="you@example.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-              <div className="field">
-                <div style={{ display: "flex", justifyContent: "space-between" }}>
-                  <label className="label" htmlFor="password">
-                    Password
-                  </label>
-                  {mode === "login" && (
-                    <Link href="/reset" className="link" style={{ fontSize: 13 }}>
-                      Forgot password?
-                    </Link>
-                  )}
-                </div>
-                <div style={{ position: "relative" }}>
-                  <input
-                    id="password"
-                    className="input"
-                    style={{ paddingRight: 52 }}
-                    type={showPw ? "text" : "password"}
-                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                    placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className="icon-btn"
-                    style={{ position: "absolute", right: 5, top: 5 }}
-                    aria-label={showPw ? "Hide password" : "Show password"}
-                    onClick={() => setShowPw(!showPw)}
-                  >
-                    <Icon name={showPw ? "eyeOff" : "eye"} size={18} />
-                  </button>
-                </div>
-                {mode === "signup" && password && (
-                  <div style={{ display: "flex", gap: 6, alignItems: "center" }} aria-live="polite">
-                    {[1, 2, 3].map((n) => (
-                      <span
-                        key={n}
-                        style={{
-                          flex: 1,
-                          height: 4,
-                          borderRadius: 4,
-                          background: strength >= n ? (strength === 1 ? "var(--danger)" : strength === 2 ? "var(--accent)" : "var(--ok)") : "var(--line)",
-                          transition: "background-color 240ms",
-                        }}
-                      />
-                    ))}
-                    <span className="dim" style={{ fontSize: 12, minWidth: 54, textAlign: "right" }}>
-                      {["", "Too short", "Good", "Strong"][strength]}
-                    </span>
+              />
+            ) : (
+              <form onSubmit={submitEmail} noValidate className="rise flex flex-col gap-4">
+                {mode === "signup" && (
+                  <div className="field">
+                    <label className="label" htmlFor="name">
+                      Your name
+                    </label>
+                    <input id="name" className="input" autoComplete="name" placeholder="Ada Okafor" value={name} onChange={(e) => setName(e.target.value)} maxLength={80} />
                   </div>
                 )}
-              </div>
-              <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy}>
-                {busy ? <Spinner /> : mode === "signup" ? "Create free account" : "Log in"}
-              </button>
-            </form>
-          )}
-        </div>
+                <div className="field">
+                  <label className="label" htmlFor="email">
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    className="input"
+                    type="email"
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="you@example.com"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+                <div className="field">
+                  <div className="flex justify-between">
+                    <label className="label" htmlFor="password">
+                      Password
+                    </label>
+                    {mode === "login" && (
+                      <Link href="/reset" className="link text-[13px]">
+                        Forgot password?
+                      </Link>
+                    )}
+                  </div>
+                  <div className="relative">
+                    <input
+                      id="password"
+                      className="input pr-[52px]"
+                      type={showPw ? "text" : "password"}
+                      autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                      placeholder={mode === "signup" ? "At least 8 characters" : "Your password"}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className="icon-btn absolute right-[5px] top-[5px]"
+                      aria-label={showPw ? "Hide password" : "Show password"}
+                      onClick={() => setShowPw(!showPw)}
+                    >
+                      <Icon name={showPw ? "eyeOff" : "eye"} size={18} />
+                    </button>
+                  </div>
+                  {mode === "signup" && password && (
+                    <div className="flex items-center gap-1.5" aria-live="polite">
+                      {[1, 2, 3].map((n) => (
+                        <span
+                          key={n}
+                          className={`h-1 flex-1 rounded transition-colors ${
+                            strength >= n ? (strength === 1 ? "bg-danger" : strength === 2 ? "bg-accent" : "bg-ok") : "bg-line"
+                          }`}
+                        />
+                      ))}
+                      <span className="dim min-w-[54px] text-right text-xs">{["", "Too short", "Good", "Strong"][strength]}</span>
+                    </div>
+                  )}
+                </div>
+                <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy}>
+                  {busy ? <Spinner /> : mode === "signup" ? "Create free account" : "Log in"}
+                </button>
+              </form>
+            )}
+          </div>
 
-        {!verifying && (
-          <>
-            <div className="or">or</div>
-            <p className="muted" style={{ textAlign: "center", fontSize: 14 }}>
-              {mode === "signup" ? "Already have an account? " : "New to ContentVoice? "}
-              <Link className="link" href={`/${mode === "signup" ? "login" : "signup"}${next !== "/studio" ? `?next=${encodeURIComponent(next)}` : ""}`}>
-                {mode === "signup" ? "Log in" : "Create a free account"}
-              </Link>
-            </p>
-            <p className="dim" style={{ textAlign: "center", fontSize: 12 }}>
-              By continuing you agree to the{" "}
-              <Link className="link" href="/licence" style={{ fontSize: 12 }}>
-                licence and terms
-              </Link>
-              .
-            </p>
-          </>
-        )}
-      </section>
-      <AuthVisual promo={promo} />
+          {!verifying && (
+            <>
+              <div className="or">or</div>
+              <p className="text-center text-sm text-muted">
+                {mode === "signup" ? "Already have an account? " : "New to ContentVoice? "}
+                <Link className="link" href={`/${mode === "signup" ? "login" : "signup"}${next !== "/studio" ? `?next=${encodeURIComponent(next)}` : ""}`}>
+                  {mode === "signup" ? "Log in" : "Create a free account"}
+                </Link>
+              </p>
+              <p className="dim text-center text-xs">
+                By continuing you agree to the{" "}
+                <Link className="link text-xs" href="/licence">
+                  licence and terms
+                </Link>
+                .
+              </p>
+            </>
+          )}
+        </section>
+        <AuthVisual promo={promo} />
       </div>
       <Footer />
     </>
-  );
-}
-
-function Spinner() {
-  return (
-    <svg className="spin" width="20" height="20" viewBox="0 0 24 24" aria-label="Working">
-      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="40 60" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function AuthVisual({ promo }: { promo: { slug: string; label: string } | null }) {
-  return (
-    <aside className="auth-visual">
-      <Ribbons className="auth-ribbons" />
-      <div style={{ position: "relative", zIndex: 1 }}>
-        <div style={{ display: "flex", flexDirection: "column", gap: 18, alignItems: "flex-start" }}>
-          <Logo size={40} intro reactive />
-          <span className="tagline-pill">A Maekandex product</span>
-        </div>
-      </div>
-      <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 14 }}>
-        <h2 className="display" style={{ fontSize: "clamp(40px, 4.4vw, 64px)", lineHeight: 1 }}>
-          Your voice.
-          <br />
-          <span className="grad-text">Our technology.</span>
-        </h2>
-        <p className="muted" style={{ fontSize: 17, maxWidth: 420 }}>
-          Natural-sounding speech from the ContentVoice API. Every voice deserves to be heard.
-        </p>
-      </div>
-      <AuthSample promo={promo} />
-    </aside>
-  );
-}
-
-/** Plays the API's default voice sample, so people can hear ContentVoice before signing in. */
-function AuthSample({ promo }: { promo: { slug: string; label: string } | null }) {
-  const a = useAudio();
-  if (!promo) return null;
-  const id = `sample:${promo.slug}`;
-  const mine = a.id === id;
-  const playing = mine && a.playing;
-  const failed = mine && !!a.error;
-  return (
-    <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
-      <div className="card" style={{ padding: 18, display: "flex", alignItems: "center", gap: 14, backdropFilter: "blur(14px)", background: "color-mix(in srgb, var(--surface) 80%, transparent)" }}>
-        <button
-          type="button"
-          className={`gen-circle ${playing ? "" : "is-ready"}`}
-          style={{ width: 48, height: 48, flexBasis: 48, margin: 0 }}
-          aria-label={playing ? `Pause the ${promo.label} voice sample` : `Play the ${promo.label} voice sample`}
-          aria-pressed={playing}
-          onClick={() => {
-            if (!playing) track("preview_played", { voice: promo.slug, from: "auth" });
-            a.toggle(id, `/api/voices/${promo.slug}/sample`);
-          }}
-        >
-          {mine && a.loading ? (
-            <svg className="spin" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-              <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" strokeWidth="2.5" strokeDasharray="40 60" strokeLinecap="round" />
-            </svg>
-          ) : (
-            <Icon name={playing ? "pause" : "play"} size={20} />
-          )}
-        </button>
-        <div className={`eq ${playing ? "is-live" : "is-idle"}`} style={{ height: 34, flex: 1 }} aria-hidden="true">
-          {Array.from({ length: 30 }, (_, i) => (
-            <i key={i} style={{ height: `${Math.round(30 + Math.abs(Math.sin(i * 0.6)) * 70)}%`, background: gradAt(i / 29), ["--i" as string]: String(i) } as React.CSSProperties} />
-          ))}
-        </div>
-      </div>
-      <span className="muted" style={{ fontSize: 13 }} aria-live="polite">
-        {failed ? "Voice previews aren't switched on yet — sign in to try the studio." : playing ? promo.label : `Hear the API default voice: ${promo.label}`}
-      </span>
-    </div>
   );
 }

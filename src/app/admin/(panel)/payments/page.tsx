@@ -13,7 +13,7 @@ export default async function AdminPayments({ searchParams }: { searchParams: Pr
   const rows = r.ok ? rowsOf(r.data) : [];
   return (
     <>
-      <PageHead eyebrow="Admin" title="Payments" sub="Every payment on the backend. Record an offline payment, or mark one as failed." />
+      <PageHead title="Payments" sub="Every payment on the backend. Record an offline payment, or mark one as failed." />
       {!r.ok && <LoadError error={r.error} />}
       <Section title="Payments">
         <PaymentsAdmin rows={rows} />

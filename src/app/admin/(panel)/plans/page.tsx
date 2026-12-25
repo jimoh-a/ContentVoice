@@ -9,7 +9,7 @@ export default async function AdminPlans() {
   const r = await adminApi("/plans");
   return (
     <>
-      <PageHead eyebrow="Admin" title="Plans" sub="What each plan costs, how many tokens it gives, and what it unlocks. Users see active plans on their Plans page." />
+      <PageHead title="Plans" sub="What each plan costs, how many tokens it gives, and what it unlocks. Users see active plans on their Plans page." />
       {!r.ok && <LoadError error={r.error} />}
       <Section title="Plans">
         <PlansAdmin plans={r.ok ? rowsOf(r.data) : []} />

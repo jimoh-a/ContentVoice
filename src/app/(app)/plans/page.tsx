@@ -20,12 +20,11 @@ export default async function PlansPage() {
     <div className="studio2">
       <section className="studio2-head rise">
         <Ribbons />
-        <div className="eyebrow">Plans</div>
-        <h1 className="display h1" style={{ marginTop: 6 }}>
+        <h1 className="display h1">
           More tokens. More words. <span className="grad-text">More voices.</span>
         </h1>
-        <p className="muted" style={{ marginTop: 8, maxWidth: 520 }}>
-          You&apos;re on <b style={{ color: "var(--text)" }}>{user.planName}</b>. Tokens pay for speech: each plan sets how many characters one token reads.
+        <p className="mt-2 max-w-[520px] text-muted">
+          You&apos;re on <b className="text-ink">{user.planName}</b>. Tokens pay for speech: each plan sets how many characters one token reads.
         </p>
       </section>
       <div className="rise" style={{ ["--d" as string]: 1 } as React.CSSProperties}>

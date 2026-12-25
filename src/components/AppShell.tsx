@@ -1,29 +1,25 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Icon, type IconName } from "./Icon";
 import { ThemeToggle } from "./theme";
 import { UsageMeter, type UsageView } from "./UsageMeter";
-import Image from "next/image";
 
 const NAV: { href: string; label: string; icon: IconName }[] = [
   { href: "/studio", label: "Studio", icon: "studio" },
   { href: "/voices", label: "Library", icon: "voices" },
-  { href: "/history", label: "History", icon: "history" },
   { href: "/plans", label: "Plans", icon: "card" },
   { href: "/account", label: "Settings", icon: "settings" },
 ];
 
 export function Brand({ href = "/", size = 24 }: { href?: string; size?: number }) {
+  const height = Math.max(24, Math.round(size * 1.8));
+  const width = Math.round(height * 2);
   return (
     <Link href={href} className="brand" aria-label="ContentVoice home">
-      <Image
-        src="/brand/content-logo.png"
-        width={300}
-        height={100}
-        alt="Content Voice Logo"
-      />
+      <Image src="/brand/content-logo.png" width={width} height={height} alt="Content Voice Logo" style={{ height, width: "auto" }} />
     </Link>
   );
 }
@@ -56,10 +52,11 @@ export function AppShell({
     router.refresh();
   };
   const current = NAV.find((n) => path.startsWith(n.href));
+
   return (
     <div className="shell">
       <aside className="side">
-        <Brand href="/studio" />
+        <Brand href="/studio" size={32} />
         <nav className="nav" aria-label="App">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} aria-current={path.startsWith(n.href) ? "page" : undefined}>
@@ -74,13 +71,13 @@ export function AppShell({
             </Link>
           )}
         </nav>
-        <div style={{ marginTop: "auto", display: "flex", flexDirection: "column", gap: 12 }}>
+        <div className="mt-auto flex flex-col gap-3">
           <UsageMeter usage={usage} plan={planName} />
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <span className="dim" style={{ fontSize: 12, flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={who}>
+          <div className="flex items-center gap-1.5">
+            <span className="dim flex-1 truncate text-xs" title={who}>
               {who}
             </span>
-            <button className="icon-btn" aria-label="Log out" title="Log out" onClick={logout}>
+            <button type="button" className="icon-btn" aria-label="Log out" title="Log out" onClick={logout}>
               <Icon name="logout" size={18} />
             </button>
           </div>
@@ -89,16 +86,14 @@ export function AppShell({
 
       <div className="main">
         <header className="topbar">
-          <div className="show-tablet">
+          <div className="lg:hidden">
             <Brand href="/studio" size={20} />
           </div>
-          {/* <div className="hide-tablet dim" style={{ fontSize: 13 }}>
-            {current?.label}
-          </div> */}
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+          <div className="dim hidden text-[13px] lg:block">{current?.label}</div>
+          <div className="flex items-center gap-2">
             <UsageMeter usage={usage} plan={planName} compact />
             {isAdmin && (
-              <Link href="/admin" className="btn btn-ghost btn-sm show-tablet" aria-label="Admin panel">
+              <Link href="/admin" className="btn btn-ghost btn-sm lg:hidden" aria-label="Admin panel">
                 Admin
               </Link>
             )}

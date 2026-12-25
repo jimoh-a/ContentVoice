@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { prisma } from "@/lib/db";
+import { clientIp } from "@/lib/format";
 import { rateLimit } from "@/lib/rate-limit";
 import { currentUser } from "@/lib/session";
 
@@ -9,7 +10,7 @@ const Body = z.object({
 });
 
 export async function POST(req: Request) {
-  const ip = req.headers.get("x-forwarded-for")?.split(",")[0] ?? "local";
+  const ip = clientIp(req);
   if (!rateLimit(`ev:${ip}`, 120, 60_000).ok) return new Response(null, { status: 204 });
   try {
     const parsed = Body.safeParse(await req.json());

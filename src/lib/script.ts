@@ -83,6 +83,33 @@ export function sampleTextFor(code: string) {
   return SAMPLE_SCRIPTS[code] ?? SAMPLE_SCRIPTS.en;
 }
 
+/** Diverse English sample scripts for the Studio "Try sample text" button. */
+export const ENGLISH_SAMPLE_POOL: readonly string[] = [
+  "Welcome to ContentVoice. Type your script, pick a voice and listen to natural-sounding audio in seconds.",
+  "Big ideas deserve a clear voice. Turn your blog posts, scripts, and announcements into studio-ready audio in just one click.",
+  "Good morning everyone! Thank you for joining today's live session. Please settle in, grab your notebook, and let's dive right into our first topic.",
+  "Tired of spending hours recording voiceovers? With ContentVoice, simply paste your text, choose an accent that fits your audience, and press generate.",
+  "Thank you for calling Maekandex Support. For sales and new inquiries, press one. For technical assistance, press two. To speak with a representative, please stay on the line.",
+  "Join us this Saturday at ten in the morning for our annual community meetup. There will be music, workshops, refreshments, and inspiring talks for everyone.",
+  "Here is your quick tip of the day: consistency beats intensity every time. Show up, learn one new thing, and celebrate every small win along the way.",
+  "Introducing our latest summer collection — crafted for comfort, built for durability, and styled to turn heads wherever your day takes you.",
+  "In this lesson, we will break down how storytelling transforms simple facts into unforgettable moments that keep your audience listening until the very end.",
+  "Breaking news update: traffic is moving smoothly across the main bridge this afternoon following earlier repairs. Expect normal travel times throughout the evening.",
+  "Once upon a quiet evening, a curious traveller paused beneath the glowing city lights, wondering which path would lead to the next great adventure.",
+  "Ready to take your content to the next level? Subscribe now, hit the notification bell, and never miss our weekly tips on creativity and growth.",
+];
+
+/** Returns a random sample script for the given language, avoiding repeating the current text when possible. */
+export function randomSampleText(code: string, current?: string): string {
+  if (code !== "en" && !code.startsWith("en-")) {
+    return sampleTextFor(code);
+  }
+  const normalized = current?.trim() ?? "";
+  const candidates = ENGLISH_SAMPLE_POOL.filter((s) => s !== normalized);
+  const pool = candidates.length > 0 ? candidates : ENGLISH_SAMPLE_POOL;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
 /**
  * Longer sample lines for audio previews: the backend preview endpoint requires
  * at least 30 whitespace-separated words. CJK lines are lightly spaced so the
